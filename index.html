@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heatstroke Detector & Info</title>
+    <style>
+        /* --- STYLE SECTION START --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        /* Header */
+        .header h1 {
+            color: #d84343;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+
+        .header h2 {
+            font-size: 1.2em;
+            color: #555;
+            font-weight: 500;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        /* Health Motto Style */
+        .motto {
+            font-style: italic;
+            color: #4CAF50; /* Green for health message */
+            margin-top: -15px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        /* Updated Icon Style: larger and green */
+        .icon {
+            font-size: 3em; 
+            color: #4CAF50; 
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Emergency Button Style */
+        .emergency-call {
+            margin-top: 30px; 
+            margin-bottom: 30px; 
+        }
+        .emergency-call a {
+            display: inline-block;
+            background-color: #f44336; 
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            cursor: pointer;
+        }
+        .emergency-call a:hover {
+            background-color: #d32f2f;
+        }
+
+        /* Input Section Headers */
+        .input-header {
+            text-align: left;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .input-header strong {
+            font-size: 1.2em;
+            color: #d84343;
+            font-weight: 600;
+            display: block;
+        }
+
+        .input-header small {
+            color: #888;
+            font-size: 0.9em;
+            display: block;
+            margin-top: 5px;
+        }
+
+        /* Form Layout */
+        form {
+            text-align: left;
+        }
+
+        .input-group-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-section h3 {
+            font-size: 1.1em;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 5px;
+        }
+
+        /* Individual Form Field Styling */
+        .form-field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1em;
+            -webkit-appearance: none;
+        }
+
+        /* Context and Symptoms Section */
+        .context-symptoms-group {
+            grid-column: 1 / -1;
+        }
+
+        .symptoms-checkboxes {
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 4px;
+        }
+
+        .symptoms-checkboxes p {
+            font-style: italic;
+            color: #888;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .symptom-item {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* Submit Button */
+        button {
+            background-color: #d84343;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 20px;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #c43232;
+        }
+
+        /* RESULT DISPLAY STYLES */
+        #result-output {
+            margin-top: 40px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+        }
+
+        .risk-low {
+            background-color: #e6ffe6;
+            border: 2px solid #4CAF50;
+            color: #4CAF50;
+        }
+
+        .risk-moderate {
+            background-color: #fffbe6;
+            border: 2px solid #FFC107;
+            color: #FFC107;
+        }
+
+        .risk-high {
+            background-color: #ffe6e6;
+            border: 2px solid #F44336;
+            color: #F44336;
+        }
+
+        #result-output h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+        #result-output p {
+            font-size: 1.1em;
+        }
+
+        /* INFO SECTION STYLES */
+        .info-section {
+            text-align: left;
+            margin-top: 40px;
+            padding-top: 20px;
+        }
+        .info-section h3 {
+            color: #333;
+            font-size: 1.4em;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+        }
+        .info-section h4 {
+            color: #d84343;
+            margin-top: 20px;
+            font-size: 1.1em;
+        }
+        .info-section ul, .info-section ol {
+            padding-left: 20px;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        /* FOOTER / TEAM INFO STYLES */
+        .footer-info {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 0.9em;
+            color: #666;
+        }
+        .footer-info strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1em;
+            color: #444;
+        }
+        /* --- STYLE SECTION END --- */
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <span class="icon">➕</span>
+            <h1>Heatstroke Detector</h1>
+            <h2>เครื่องมือตรวจจับความเสี่ยงโรคลมแดด</h2>
+            <p class="motto">"ร่างกายเตือนอย่ารอช้า ป้องกันดีกว่ารักษา Heatstroke ต้องระวัง!"</p>
+            <p>กรอกข้อมูลสิ่งแวดล้อมและสัญญาณทางสรีรวิทยาเพื่อประเมินความเสี่ยงฮีทสโตรกทันที</p>
+        </div>
+
+        <form id="risk-assessment-form">
+            <div class="input-header">
+                <strong>⚡ ข้อมูลพารามิเตอร์ที่ต้องป้อน (Input Parameters)</strong>
+                <small>โปรดให้ข้อมูลที่แม่นยำสำหรับการประเมินที่น่าเชื่อถือที่สุด</small>
+            </div>
+
+            <div class="input-group-grid">
+
+                <div class="input-section">
+                    <h3>ENVIRONMENTAL (ปัจจัยสิ่งแวดล้อม)</h3>
+                    <div class="form-field">
+                        <label for="air-temp">อุณหภูมิอากาศ (Air Temperature, °C)</label>
+                        <input type="number" id="air-temp" placeholder="เช่น 32" step="0.1" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="humidity">ความชื้นสัมพัทธ์ (Humidity, %)</label>
+                        <input type="number" id="humidity" placeholder="เช่น 60" min="0" max="100" required>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <h3>PHYSIOLOGICAL (ปัจจัยทางสรีรวิทยา)</h3>
+                    <div class="form-field">
+                        <label for="body-temp">อุณหภูมิร่างกาย (Body Temp, °C)</label>
+                        <input type="number" id="body-temp" placeholder="เช่น 37.5" step="0.1" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="heart-rate">อัตราการเต้นของหัวใจ (Heart Rate, bpm)</label>
+                        <input type="number" id="heart-rate" placeholder="เช่น 80" min="0" required>
+                    </div>
+                </div>
+
+                <div class="context-symptoms-group">
+                    <h3>CONTEXT & SYMPTOMS (บริบทและอาการ)</h3>
+                    <div class="form-field">
+                        <label for="activity-level">ระดับกิจกรรมปัจจุบัน (Current Activity Level)</label>
+                        <select id="activity-level" required>
+                            <option value="0">Resting / Sitting (พักผ่อน/นั่ง)</option>
+                            <option value="5">Light Activity (เคลื่อนไหวเล็กน้อย)</option>
+                            <option value="15">Moderate Activity (ปานกลาง เช่น วิ่งเหยาะๆ)</option>
+                            <option value="30">Heavy Activity (หนัก เช่น ออกแรงงาน)</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>อาการที่สังเกตได้ (Observed Symptoms)</label>
+                        <div class="symptoms-checkboxes">
+                            <p>เลือกทั้งหมดที่ใช้ได้กับบุคคลนั้น:</p>
+                            <label class="symptom-item"><input type="checkbox" name="symptom" value="15"> เหงื่อออกมากเกินไป / ไม่สามารถขับเหงื่อได้</label>
+                            <label class="symptom-item"><input type="checkbox" name="symptom" value="20"> วิงเวียนศีรษะหรือเป็นลม</label>
+                            <label class="symptom-item"><input type="checkbox" name="symptom" value="10"> คลื่นไส้หรืออาเจียน</label>
+                            <label class="symptom-item"><input type="checkbox" name="symptom" value="25"> สับสนหรือพูดจาติดขัด</label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <button type="submit">ประเมินความเสี่ยงทันที</button>
+        </form>
+
+        <div id="result-output">
+            </div>
+
+        <div class="emergency-call">
+            <a href="#" onclick="confirmEmergencyCall()">
+                🚨 โทรฉุกเฉิน 1669 (เรียกรถพยาบาล)
+            </a>
+        </div>
+
+        <hr>
+
+        <div class="info-section">
+            <h3>ℹ️ ข้อมูลสำคัญ: โรคลมแดด (Heatstroke)</h3>
+
+            <h4>🌡️ สาเหตุและปัจจัยเสี่ยง</h4>
+            <p>โรคลมแดดเป็นภาวะฉุกเฉินทางการแพทย์ เกิดจากการที่ร่างกายมีอุณหภูมิสูงขึ้นอย่างรวดเร็ว (มักจะสูงกว่า 40°C) จนระบบควบคุมอุณหภูมิทำงานล้มเหลว สาเหตุหลัก ได้แก่:</p>
+            <ul>
+                <li><strong>อยู่ในสภาพแวดล้อมที่ร้อนและมีความชื้นสูง</strong> โดยไม่มีการระบายอากาศ</li>
+                <li><strong>การออกกำลังกายหรือทำกิจกรรมหนัก</strong> ในสภาพอากาศร้อนจัด</li>
+                <li><strong>การขาดน้ำ (Dehydration) รุนแรง</strong></li>
+                <li>การดื่มแอลกอฮอล์ หรือการใช้ยาบางชนิด</li>
+            </ul>
+
+            <h4>🚨 อาการสำคัญ (อ้างอิงจาก กรมการแพทย์)</h4>
+            <p>อาการมีความรุนแรงและต้องได้รับการช่วยเหลืออย่างเร่งด่วน:</p>
+            <ul>
+                <li><strong>อุณหภูมิร่างกายสูง</strong> (> 40°C)</li>
+                <li>กระหายน้ำ</li>
+                <li>ซึม ชัก หมดสติ</li>
+                <li>วิงเวียน ปวดศีรษะ มึนงง</li>
+                <li>คลื่นไส้ อาเจียน</li>
+                <li>อาจไม่มีเหงื่อออก</li>
+            </ul>
+
+            <h4>🧑‍⚕️ การปฐมพยาบาลเบื้องต้น (ถือเป็นเหตุฉุกเฉิน)</h4>
+            <p><strong>ต้องเรียกรถพยาบาล (โทร 1669) ทันที</strong> ระหว่างรอความช่วยเหลือ ให้ดำเนินการดังนี้:</p>
+            <ol>
+                <li><strong>ย้ายผู้ป่วยทันที:</strong> ไปที่ร่ม อากาศถ่ายเทสะดวก หรือห้องปรับอากาศ</li>
+                <li><strong>ลดอุณหภูมิร่างกาย:</strong> ถอดเสื้อผ้าที่ไม่จำเป็นออก ใช้ผ้าชุบน้ำเย็นเช็ดตามร่างกาย โดยเฉพาะบริเวณซอกคอ รักแร้ และขาหนีบ</li>
+                <li><strong>ให้จิบน้ำ:</strong> หากผู้ป่วยยังมีสติและสามารถกลืนได้ ให้จิบน้ำเย็นหรือเครื่องดื่มเกลือแร่ (ห้ามให้ดื่มหากหมดสติ)</li>
+            </ol>
+
+            <h4>🛡️ วิธีป้องกันโรคลมแดด (อ้างอิงจาก กรมการแพทย์)</h4>
+            <ul>
+                <li><strong>ดื่มน้ำให้เพียงพอ</strong> 6-8 แก้ว/วัน แม้จะไม่กระหาย</li>
+                <li>หลีกเลี่ยงการอยู่ในที่แจ้งนาน</li>
+                <li>สวมใส่เสื้อผ้าที่หลวม มีสีอ่อน และระบายอากาศได้ดี</li>
+                <li>จำกัดกิจกรรมหนักในสภาพอากาศร้อน</li>
+                <li>ห้ามทิ้งเด็กเล็กหรือผู้สูงอายุไว้ในรถที่จอดอยู่</li>
+                <li>เลี่ยงเครื่องดื่มแอลกอฮอล์และคาเฟอีน</li>
+            </ul>
+        </div>
+
+        <div class="footer-info">
+            <strong>ทีมผู้พัฒนาและข้อมูลอ้างอิง</strong>
+            <p>
+                เครื่องมือนี้ถูกพัฒนาโดยทีมงาน: **Phakwalan, Pinyada, Anukawee**
+            </p>
+            <p>
+                **แหล่งข้อมูลอ้างอิงด้านสุขภาพ**: กรมการแพทย์ (Department of Medical Services), สถาบันเวชศาสตร์ผู้สูงอายุ
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        // ฟังก์ชันยืนยันก่อนโทรฉุกเฉิน
+        function confirmEmergencyCall() {
+            // ใช้ฟังก์ชัน confirm() เพื่อแสดงกล่องโต้ตอบการยืนยัน
+            const isConfirmed = confirm("คุณแน่ใจหรือไม่ว่าต้องการโทรฉุกเฉิน 1669 (เรียกรถพยาบาล)?");
+
+            if (isConfirmed) {
+                // ถ้าผู้ใช้กดยืนยัน (OK), ให้โทรออก
+                window.location.href = 'tel:1669';
+            }
+            // ถ้าผู้ใช้ยกเลิก (Cancel), ไม่ต้องทำอะไรต่อ
+        }
+
+        document.getElementById('risk-assessment-form').addEventListener('submit', function(event) {
+            // ป้องกันการโหลดหน้าใหม่ของฟอร์ม
+            event.preventDefault(); 
+
+            calculateRisk();
+        });
+
+        function calculateRisk() {
+            // 1. ดึงข้อมูลจากฟอร์ม
+            const airTemp = parseFloat(document.getElementById('air-temp').value) || 0;
+            const humidity = parseFloat(document.getElementById('humidity').value) || 0;
+            const bodyTemp = parseFloat(document.getElementById('body-temp').value) || 0;
+            const heartRate = parseFloat(document.getElementById('heart-rate').value) || 0;
+            const activityLevel = parseInt(document.getElementById('activity-level').value) || 0;
+
+            const symptomCheckboxes = document.querySelectorAll('input[name="symptom"]:checked');
+
+            let totalRiskScore = 0;
+
+            // 2. คำนวณคะแนนความเสี่ยง (สูตรจำลองที่ตั้งไว้)
+
+            // A. ปัจจัยด้านสิ่งแวดล้อม
+            const envScore = Math.max(0, (airTemp - 25) * 2) + (humidity * 0.5);
+            totalRiskScore += envScore;
+
+            // B. ปัจจัยทางสรีรวิทยา
+            const physioScore = Math.max(0, (bodyTemp - 37) * 15) + Math.max(0, (heartRate - 80) * 0.2);
+            totalRiskScore += physioScore;
+
+            // C. ปัจจัยระดับกิจกรรม
+            totalRiskScore += activityLevel;
+
+            // D. ปัจจัยอาการที่สังเกตได้
+            let symptomScore = 0;
+            symptomCheckboxes.forEach(checkbox => {
+                symptomScore += parseInt(checkbox.value); 
+            });
+            totalRiskScore += symptomScore;
+
+            // 3. กำหนดระดับความเสี่ยง
+            let riskLevel = '';
+            let riskClass = '';
+            let recommendation = '';
+
+            const finalScore = Math.round(totalRiskScore);
+
+            if (finalScore < 30) {
+                riskLevel = 'ต่ำ (Low Risk)';
+                riskClass = 'risk-low';
+                recommendation = '✅ สภาวะค่อนข้างปลอดภัย ควรดื่มน้ำเป็นระยะและเฝ้าระวังสัญญาณเตือน.';
+            } else if (finalScore >= 30 && finalScore < 70) {
+                riskLevel = 'ปานกลาง (Moderate Risk)';
+                riskClass = 'risk-moderate';
+                recommendation = '⚠️ มีความเสี่ยงปานกลาง! ควรหยุดพักทันที ดื่มน้ำเย็น และย้ายไปที่ร่ม/ห้องปรับอากาศ.';
+            } else {
+                riskLevel = 'สูง (High Risk)';
+                riskClass = 'risk-high';
+                recommendation = '🚨 ความเสี่ยงสูง! นี่อาจเป็นภาวะฉุกเฉินทางการแพทย์ ควรรีบไปพบแพทย์หรือโทรเรียกบริการฉุกเฉินทันที.';
+            }
+
+            // 4. แสดงผลลัพธ์
+            const resultOutput = document.getElementById('result-output');
+            resultOutput.style.display = 'block';
+            resultOutput.className = riskClass;
+            resultOutput.innerHTML = `
+                <h3>ผลการประเมินความเสี่ยง</h3>
+                <p><strong>ระดับความเสี่ยง:</strong> ${riskLevel}</p>
+                <p><strong>คะแนนความเสี่ยงรวม:</strong> ${finalScore} คะแนน</p>
+                <p><strong>คำแนะนำ:</strong> ${recommendation}</p>
+            `;
+        }
+    </script>
+</body>
+</html>
